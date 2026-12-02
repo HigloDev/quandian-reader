@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>局域网导入 · 圈点阅读</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --canvas: #f8faf9; --surface: #fff; --tint: #edf4f1; --ink: #172724;
+  --muted: #4c605b; --accent: #19715c; --on-accent: #fff;
+  --line: #c8d6d0; --edge: #798c84; --error: #a23432;
+  font: 100%/1.55 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--canvas); color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #11191e; --surface: #202b2f; --tint: #253934; --ink: #f3f5f3;
+    --muted: #b6c7c2; --accent: #95d9c5; --on-accent: #102c23;
+    --line: #394c48; --edge: #71877f; --error: #ffb4a9;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; }
+input, textarea { color: var(--ink); background: var(--surface); border: 1px solid var(--edge); border-radius: 8px; caret-color: var(--accent); }
+::placeholder { color: var(--muted); opacity: 1; }
+::selection { background: var(--accent); color: var(--on-accent); }
+button { cursor: pointer; color: var(--ink); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button:disabled { cursor: default; }
+.frame { width: min(100% - 48px, 1060px); margin-inline: auto; }
+.mast { border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 68px; font-size: 1.13rem; font-weight: 740; }
+.mark { width: 36px; height: 36px; color: var(--accent); }
+main { display: grid; grid-template-columns: minmax(200px, 0.77fr) minmax(0, 1.6fr); gap: 72px; padding-block: 64px; align-items: start; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 2.25rem; line-height: 1.22; letter-spacing: -.03em; }
+h1::after { content: ""; display: block; width: 34px; height: 4px; background: var(--accent); margin-block: 15px 20px; border-radius: 3px; }
+.intro, .hint, .status { color: var(--muted); }
+.intro { max-width: 20em; }
+.pair { margin-top: 35px; }
+label { display: block; font-weight: 650; }
+.hint { display: block; font-size: .88rem; line-height: 1.6; }
+#code { width: 12.5rem; max-width: 100%; padding: 10px 14px; min-height: 48px; font: 600 1.38rem/1.3 ui-monospace, Consolas, monospace; letter-spacing: .24em; margin-block: 9px; }
+[aria-invalid="true"] { border-color: var(--error); }
+.error, .row[data-state="failed"] .status { color: var(--error); }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
+.tab { position: relative; border: 0; background: none; padding: 4px 2px 12px; min-height: 44px; font-weight: 650; color: var(--muted); }
+.tab[aria-selected="true"] { color: var(--ink); }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--accent); }
+.panel { padding-top: 22px; }
+.drop { min-height: 235px; border: 1px dashed var(--edge); border-radius: 14px; background: var(--tint); display: grid; justify-items: center; align-content: center; text-align: center; padding: 26px 18px; }
+.drop.dragging { border: 2px solid var(--accent); }
+.drop-icon { width: 31px; height: 31px; color: var(--accent); margin-bottom: 12px; }
+.drop strong { font-size: 1.15rem; }
+.drop .hint { margin: 5px 0 15px; }
+.btn { min-height: 44px; padding: 9px 19px; border-radius: 8px; font-weight: 650; }
+.primary { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
+.secondary { border: 1px solid var(--edge); background: var(--surface); }
+button:hover:enabled { filter: brightness(.92); }
+.formats { margin-top: 12px; }
+.text-field { margin-bottom: 17px; }
+.text-field input, textarea { display: block; width: 100%; margin-top: 7px; padding: 10px 12px; }
+textarea { resize: vertical; min-height: 150px; }
+.queue { margin-top: 30px; }
+.queue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+h2 { font-size: 1.13rem; }
+ol { margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 11px; border-bottom: 1px solid var(--line); }
+.row-info { min-width: 0; overflow-wrap: anywhere; }
+.filename { font-weight: 600; }
+.status { font-size: .88rem; margin-top: 2px; }
+.row[data-state="added"] .status, .row[data-state="duplicate"] .status { color: var(--accent); }
+.actions { display: flex; }
+.link { min-height: 44px; padding: 4px 8px; border: 0; background: transparent; color: var(--accent); white-space: nowrap; font-size: .88rem; font-weight: 650; }
+#send { margin-top: 16px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 735px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 27px; padding-block: 27px; }
+  .frame { width: min(100% - 36px, 565px); }
+  .brand { min-height: 53px; }
+  h1 { font-size: 1.8rem; }
+  h1::after { margin-block: 10px 12px; }
+  .intro { max-width: none; }
+  .pair { margin-top: 18px; }
+  .panel { padding-top: 15px; }
+  .drop { min-height: 190px; }
+}
+</style>
+</head>
+<body>
+<header class="mast"><div class="brand frame">
+  <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" rx="21" fill="#112D2C"/>
+    <path fill="#FFF3D9" d="M18,24 L37,29.2 C42.5,30.7 46.3,33.2 47.3,37.3 L47.8,75 C44.2,72.5 40.7,71.1 36.2,70 L11.7,64 Z"/>
+    <path fill="#FFF3D9" d="M51.1,37.3 C52.4,33.1 56.7,30.5 62.5,29 L82,24 L88.4,64 L64.5,70 C58.9,71.3 54.3,73.2 50.5,75 Z"/>
+    <path fill="#0A8060" d="M80.8,54.3 C82.6,50.2 80.6,46.3 75.3,45.6 C67.8,44.6 58.1,49.6 54.5,55.8 C50.5,62.8 56.9,65.7 64.3,64.2 C72.9,62.6 79.8,58.2 84.4,53.6 C85.5,52.5 87.6,53.5 86.8,55.3 C83.1,61 74.2,66.1 65.4,67.9 C53.6,70.2 46.8,64.8 51.3,55.3 C55.8,46.1 67.1,40.8 76,42.1 C83.9,43.3 86.4,49.7 82.3,54.9 C81.6,55.7 80.3,55.4 80.8,54.3 Z"/>
+    <path fill="#73E5B4" d="M90,48.8 a2.7,2.7 0 1,0 0,5.4 a2.7,2.7 0 1,0 0,-5.4 Z"/>
+  </svg>圈点阅读
+</div></header>
+<main class="frame">
+  <section aria-labelledby="heading">
+    <h1 id="heading">局域网导入</h1>
+    <p class="intro">把材料发送到手机书架。传输期间，请保持手机的接收页面打开。</p>
+    <div class="pair">
+      <label for="code">手机接收码</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="000000" aria-describedby="code-hint code-error">
+      <p class="hint" id="code-hint">输入手机上显示的 6 位数字。</p>
+      <p class="hint error" id="code-error" role="alert"></p>
+    </div>
+  </section>
+  <section aria-label="添加材料">
+    <div class="tabs" role="tablist" aria-label="添加方式">
+      <button class="tab" role="tab" id="files-tab" aria-selected="true" aria-controls="files-panel">上传文件</button>
+      <button class="tab" role="tab" id="text-tab" aria-selected="false" aria-controls="text-panel" tabindex="-1">粘贴文字</button>
+    </div>
+    <div class="panel" role="tabpanel" id="files-panel" aria-labelledby="files-tab">
+      <div class="drop" id="drop">
+        <svg class="drop-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21V4m-6 6 6-6 6 6M4 21v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3v-4"/>
+        </svg>
+        <strong>拖放文件到这里</strong>
+        <span class="hint">可一次选择多个文件，每个最多 48 MiB。</span>
+        <button class="btn secondary" type="button" id="choose">选择文件</button>
+        <input hidden type="file" id="files" multiple accept=".txt,.md,.markdown,.html,.htm,.zip,.doc,.docx,.pdf,.epub,.ppt,.pptx,.xls,.xlsx,.csv,.tsv">
+      </div>
+      <p class="hint formats">支持 TXT、Markdown、HTML、网页 ZIP 包、Word、PDF、EPUB、PowerPoint、Excel、CSV 和 TSV。</p>
+    </div>
+    <form class="panel" role="tabpanel" id="text-panel" aria-labelledby="text-tab" hidden>
+      <div class="text-field"><label for="title">材料标题</label><input id="title" maxlength="60" placeholder="在手机书架中显示的名称" required></div>
+      <div class="text-field"><label for="body">正文</label><textarea id="body" rows="5" placeholder="把要阅读或批改的文字粘贴到这里" required></textarea></div>
+      <button class="btn secondary" type="submit">添加到待发送</button>
+    </form>
+    <section class="queue" id="queue" aria-labelledby="queue-heading" hidden>
+      <div class="queue-head"><h2 id="queue-heading">本次材料</h2><span class="hint" id="count"></span></div>
+      <ol id="list"></ol>
+      <button id="send" class="btn primary" hidden>发送到手机</button>
+    </section>
+    <p id="announce" class="visually-hidden" role="status"></p>
+    <noscript>请在浏览器中启用 JavaScript，再打开本页发送材料。</noscript>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const code = byId("code");
+const items = [];
+const maxBytes = 48 * 1024 * 1024;
+let sending = false;
+const announce = message => { byId("announce").textContent = message; };
+
+const tabs = [byId("files-tab"), byId("text-tab")];
+function selectTab(active) {
+  tabs.forEach(tab => {
+    const selected = tab === active;
+    tab.setAttribute("aria-selected", selected);
+    tab.tabIndex = selected ? 0 : -1;
+    byId(tab.getAttribute("aria-controls")).hidden = !selected;
+  });
+}
+tabs.forEach((tab, index) => {
+  tab.onclick = () => selectTab(tab);
+  tab.onkeydown = event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = tabs[event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - index];
+    selectTab(next);
+    next.focus();
+  };
+});
+
+function setCodeError(message) {
+  byId("code-error").textContent = message;
+  code.setAttribute("aria-invalid", Boolean(message));
+}
+code.oninput = () => setCodeError("");
+
+function rowButton(label, name, handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "link";
+  button.textContent = label;
+  button.setAttribute("aria-label", label + " " + name);
+  button.onclick = handler;
+  return button;
+}
+function updateQueue() {
+  byId("queue").hidden = !items.length;
+  byId("count").textContent = items.length + " 项";
+  const ready = items.filter(item => item.state === "ready").length;
+  byId("send").hidden = !ready;
+  byId("send").disabled = sending;
+  byId("send").textContent = "发送到手机（" + ready + "）";
+}
+function updateItem(item) {
+  item.row.dataset.state = item.state;
+  item.status.textContent = item.message;
+  item.actions.replaceChildren();
+  if (item.state === "failed" && item.canRetry) {
+    item.actions.append(rowButton("重试", item.name, () => transmit([item])));
+  }
+  if (item.state === "ready" || item.state === "failed") {
+    item.actions.append(rowButton("移除", item.name, () => {
+      items.splice(items.indexOf(item), 1);
+      item.row.remove();
+      updateQueue();
+    }));
+  }
+}
+function addFile(file, documentTitle = null) {
+  const tooLarge = file.size > maxBytes;
+  const empty = file.size === 0;
+  const row = document.createElement("li");
+  row.className = "row";
+  const info = document.createElement("div");
+  info.className = "row-info";
+  const title = document.createElement("div");
+  title.className = "filename";
+  title.textContent = file.name;
+  const status = document.createElement("p");
+  status.className = "status";
+  info.append(title, status);
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  row.append(info, actions);
+  const item = {
+    file: tooLarge || empty ? null : file, name: file.name, documentTitle,
+    state: tooLarge || empty ? "failed" : "ready", canRetry: false,
+    message: tooLarge ? "超过 48 MiB，请缩小文件后重新选择。" : empty ? "文件为空，请选择有内容的文件。" : "待发送",
+    row, status, actions
+  };
+  items.push(item);
+  byId("list").append(row);
+  updateItem(item);
+  updateQueue();
+  return item;
+}
+function addFiles(files) {
+  const additions = Array.from(files, file => addFile(file));
+  if (additions.length) announce("已选择 " + additions.length + " 项，请查看本次材料。");
+}
+byId("choose").onclick = () => byId("files").click();
+byId("files").onchange = event => {
+  addFiles(event.target.files);
+  event.target.value = "";
+};
+const drop = byId("drop");
+document.addEventListener("dragover", event => {
+  if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+});
+document.addEventListener("drop", event => {
+  if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+});
+drop.ondragover = event => {
+  if (!event.dataTransfer.types.includes("Files")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+  drop.classList.add("dragging");
+};
+drop.ondragleave = event => {
+  if (!drop.contains(event.relatedTarget)) drop.classList.remove("dragging");
+};
+drop.ondrop = event => {
+  event.preventDefault();
+  drop.classList.remove("dragging");
+  addFiles(event.dataTransfer.files);
+};
+const titleInput = byId("title"), bodyInput = byId("body");
+for (const field of [titleInput, bodyInput]) field.oninput = () => field.setCustomValidity("");
+byId("text-panel").onsubmit = event => {
+  event.preventDefault();
+  const title = titleInput.value.trim(), body = bodyInput.value;
+  if (!title || !body.trim()) {
+    const field = title ? bodyInput : titleInput;
+    field.setCustomValidity(title ? "请输入正文。" : "请输入标题。");
+    field.reportValidity();
+    return;
+  }
+  const name = title.replace(/[\\/:*?"<>|\u0000-\u001F\u007F]/g, " ").trim().replace(/\.+$/, "");
+  if (!name) {
+    titleInput.setCustomValidity("标题需要包含可以用作文件名的文字。");
+    titleInput.reportValidity();
+    return;
+  }
+  const item = addFile(new File([body], name + ".txt", { type: "text/plain;charset=utf-8" }), title);
+  if (item.state === "ready") {
+    titleInput.value = "";
+    bodyInput.value = "";
+    announce(item.name + " 已添加到待发送。");
+  } else announce(item.message);
+};
+async function transmit(batch) {
+  if (sending) return;
+  const pair = code.value;
+  if (!/^[0-9]{6}$/.test(pair)) {
+    setCodeError("请核对手机上的 6 位接收码。");
+    code.focus();
+    return;
+  }
+  sending = true;
+  document.querySelectorAll(".link").forEach(button => { button.disabled = true; });
+  updateQueue();
+  try {
+    for (const item of batch) {
+      item.state = "sending";
+      item.message = "正在发送，等候手机导入…";
+      updateItem(item);
+      updateQueue();
+      let pause = false;
+      try {
+        const headers = {
+          "Content-Type": "application/octet-stream",
+          "X-Pair-Code": pair,
+          "X-Filename": encodeURIComponent(item.name)
+        };
+        if (item.documentTitle !== null) headers["X-Document-Title"] = encodeURIComponent(item.documentTitle);
+        const response = await fetch("/upload", {
+          method: "POST", body: item.file, credentials: "omit", redirect: "error",
+          headers
+        });
+        const result = await response.json();
+        if (response.ok && ["added", "duplicate"].includes(result.status)) {
+          item.state = result.status;
+          item.message = result.message || (result.status === "added" ? "已加入书架" : "书架中已有相同材料");
+          item.file = null;
+        } else {
+          item.state = "failed";
+          item.message = result.message || "手机未能导入，请检查文件后重试。";
+          item.canRetry = true;
+          pause = [401, 403, 429, 503].includes(response.status);
+          if ([401, 403].includes(response.status)) setCodeError(item.message);
+        }
+      } catch {
+        item.state = "failed";
+        item.message = "未收到手机确认。请检查网络和手机接收页面，再重试。";
+        item.canRetry = true;
+        pause = true;
+      }
+      updateItem(item);
+      item.actions.querySelectorAll("button").forEach(button => { button.disabled = true; });
+      announce(item.name + "，" + item.message);
+      if (pause) break;
+    }
+  } finally {
+    sending = false;
+    document.querySelectorAll(".link").forEach(button => { button.disabled = false; });
+    updateQueue();
+  }
+}
+byId("send").onclick = () => transmit(items.filter(item => item.state === "ready"));
+</script>
+</body>
+</html>

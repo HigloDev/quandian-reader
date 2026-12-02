@@ -1,0 +1,10 @@
+* text=auto
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.ppt binary
+*.xls binary

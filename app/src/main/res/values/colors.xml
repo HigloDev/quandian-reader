@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 应用内的纸与墨；与 ui/theme/Paper.kt 的 LightPaper 保持一致 -->
+    <color name="paper">#F8FAF9</color>
+    <color name="ink">#202d3a</color>
+    <color name="ju">#B5342A</color>
+    <color name="brand_ink">#112D2C</color>
+</resources>

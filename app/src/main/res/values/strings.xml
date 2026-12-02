@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      产品显示名。桌面、系统应用详情、系统「打开方式」、分享面板里的 App 标签
+      全部取这一个值（manifest 的 android:label 指向它）。
+      改名字只改这里。
+    -->
+    <string name="app_name">圈点阅读</string>
+</resources>
